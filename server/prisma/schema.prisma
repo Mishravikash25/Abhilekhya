@@ -1,0 +1,96 @@
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  engineType = "library"
+}
+
+model User {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String   @unique
+  name      String
+  password  String
+  role      String   @default("STUDENT") // STUDENT, SELLER, ADMIN
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  products  Product[]
+  orders    Order[]
+  reviews   Review[]
+  messages  ChatMessage[]
+  reports   ModerationReport[]
+}
+
+model Product {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String
+  price       Float
+  category    String
+  format      String
+  fileUrl     String?  // points to AWS S3 or Local
+  coverUrl    String?
+  sellerId    String   @db.ObjectId
+  seller      User     @relation(fields: [sellerId], references: [id])
+  isTrending  Boolean  @default(false)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orders      Order[]
+  reviews     Review[]
+}
+
+model Order {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  buyerId     String   @db.ObjectId
+  productId   String   @db.ObjectId
+  amount      Float
+  status      String   @default("COMPLETED")
+  stripeId    String?
+
+  buyer       User     @relation(fields: [buyerId], references: [id])
+  product     Product  @relation(fields: [productId], references: [id])
+  
+  createdAt   DateTime @default(now())
+}
+
+model Review {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  rating      Int
+  comment     String
+  buyerId     String   @db.ObjectId
+  productId   String   @db.ObjectId
+
+  buyer       User     @relation(fields: [buyerId], references: [id])
+  product     Product  @relation(fields: [productId], references: [id])
+  
+  createdAt   DateTime @default(now())
+}
+
+model ChatMessage {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  channel     String
+  content     String
+  senderId    String   @db.ObjectId
+  
+  sender      User     @relation(fields: [senderId], references: [id])
+  
+  createdAt   DateTime @default(now())
+}
+
+model ModerationReport {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  reporterId  String   @db.ObjectId
+  targetType  String   // PRODUCT, USER, MESSAGE
+  targetId    String   @db.ObjectId
+  reason      String
+  status      String   @default("PENDING") // PENDING, REVIEWED, ACTION_TAKEN
+
+  reporter    User     @relation(fields: [reporterId], references: [id])
+  
+  createdAt   DateTime @default(now())
+}

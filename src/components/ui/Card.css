@@ -1,0 +1,15 @@
+.ui-card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-normal);
+  display: flex;
+  flex-direction: column;
+}
+
+.ui-card-hoverable:hover {
+  box-shadow: var(--shadow-md);
+  transform: scale(1.005) translateY(-2px);
+  border-color: var(--border-color-hover);
+}
