@@ -1,11 +1,11 @@
-import React from 'react';
+import type { FC } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '../components/ui/Button';
-import { ArrowRight, BookOpen, Search, Zap, CheckCircle, UploadCloud, TrendingUp, Cpu } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle, UploadCloud, Cpu } from 'lucide-react';
 import './Home.css';
 import { useNavigate } from 'react-router-dom';
 
-export const Home: React.FC = () => {
+export const Home: FC = () => {
   const navigate = useNavigate();
 
   return (
